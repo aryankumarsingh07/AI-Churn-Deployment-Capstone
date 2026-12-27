@@ -41,6 +41,16 @@ pip install -r requirements.txt
 python train_model.py
 ```
 
+This also writes synthetic hold-out predictions and an explicitly labeled
+synthetic error analysis under `reports/`. These are educational artifacts, not
+real-customer evaluation results.
+
+Run the offline smoke checks without starting a server:
+
+```bash
+python baseline.py
+```
+
 ### 4. Start API
 
 ```bash
@@ -71,7 +81,7 @@ Example response:
 
 ```json
 {
-  "churn_probability": 0.0,
+  "churn_probability": 0.471024,
   "prediction": 0,
   "prediction_label": "Likely to Stay",
   "model_version": "churn-logreg-1.0.0"
@@ -84,7 +94,9 @@ Example response:
 pytest -q
 ```
 
-Tests cover health/readiness, valid prediction, missing fields, extra fields, strict string rejection and boundary/range validation.
+Tests cover health/readiness, valid prediction, missing fields, extra fields,
+strict string rejection, non-finite values, request-size limits, and
+boundary/range validation.
 
 ## Docker
 
@@ -111,7 +123,14 @@ The API container is cloud-ready. Deploy the Dockerfile to a service such as Ren
 
 `API_URL=https://YOUR-API-URL`
 
-A public cloud account and deployment action are intentionally not embedded in this project.
+Currently deployed:
+
+- API: https://ai-churn-deployment-capstone.onrender.com
+- API docs: https://ai-churn-deployment-capstone.onrender.com/docs
+- Streamlit UI: https://churn-predictor-ui-d05t.onrender.com
+
+Both services are on Render's free tier; they may spin down when idle, so the
+first request after inactivity can be delayed.
 
 ### Free deployment on Render
 
@@ -128,7 +147,8 @@ The API and Streamlit UI can run as two Render free web services from this repos
 API_URL=https://YOUR-RENDER-API-URL
 ```
 
-The API provides `/health`, `/ready`, `/predict`, and `/docs`. The root path `/` redirects to the interactive API docs.
+The API provides `/health`, `/ready`, `/predict`, and `/docs`. The root path `/`
+redirects to the interactive API docs. Request bodies are limited to 16 KiB.
 
 Streamlit Community Cloud is also an option for the UI: deploy `frontend.py` from GitHub and set the same `API_URL` in the app settings.
 
@@ -147,6 +167,6 @@ Streamlit Community Cloud is also an option for the UI: deploy `frontend.py` fro
 - [x] Requirements
 - [x] Model card
 - [x] Data dictionary
-- [ ] Student's final public deployment URL
-- [ ] Demo video
+- [x] Public deployment URLs: https://ai-churn-deployment-capstone.onrender.com and https://churn-predictor-ui-d05t.onrender.com
+- [x] Demo video (provided separately)
 - [ ] Student's previously trained model, if required by instructor

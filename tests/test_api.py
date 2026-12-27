@@ -64,3 +64,31 @@ def test_out_of_range():
         json={"tenure_months": 121, "monthly_charges_usd": 70}
     )
     assert r.status_code == 422
+
+def test_non_finite_charge_rejected():
+    for value in ("Infinity", "NaN"):
+        response = client.post(
+            "/predict",
+            content=(
+                '{"tenure_months":12,"monthly_charges_usd":'
+                f"{value}"
+                "}"
+            ),
+            headers={"Content-Type": "application/json"},
+        )
+        assert response.status_code == 422
+        assert value not in response.text
+
+def test_oversized_request_rejected():
+    payload = (
+        b'{"tenure_months":12,"monthly_charges_usd":70,"padding":"'
+        + b"x" * (16 * 1024)
+        + b'"}'
+    )
+    response = client.post(
+        "/predict",
+        content=payload,
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == 413
+    assert response.json()["detail"] == "Request body too large"
