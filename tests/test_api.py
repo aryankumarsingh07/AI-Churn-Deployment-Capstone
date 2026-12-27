@@ -1,0 +1,61 @@
+from fastapi.testclient import TestClient
+from app.main import app
+
+client = TestClient(app)
+
+def test_health():
+    r = client.get("/health")
+    assert r.status_code == 200
+    assert r.json()["status"] == "ok"
+
+def test_ready():
+    r = client.get("/ready")
+    assert r.status_code == 200
+    assert r.json()["status"] == "ready"
+
+def test_predict_valid():
+    r = client.post(
+        "/predict",
+        json={"tenure_months": 12, "monthly_charges_usd": 70}
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert 0 <= body["churn_probability"] <= 1
+    assert body["prediction"] in (0, 1)
+    assert "model_version" in body
+
+def test_missing_key():
+    r = client.post("/predict", json={"tenure_months": 12})
+    assert r.status_code == 422
+
+def test_extra_key():
+    r = client.post(
+        "/predict",
+        json={
+            "tenure_months": 12,
+            "monthly_charges_usd": 70,
+            "unexpected": 1
+        }
+    )
+    assert r.status_code == 422
+
+def test_string_input_rejected():
+    r = client.post(
+        "/predict",
+        json={"tenure_months": "12", "monthly_charges_usd": 70}
+    )
+    assert r.status_code == 422
+
+def test_boundary_values():
+    r = client.post(
+        "/predict",
+        json={"tenure_months": 0, "monthly_charges_usd": 500}
+    )
+    assert r.status_code == 200
+
+def test_out_of_range():
+    r = client.post(
+        "/predict",
+        json={"tenure_months": 121, "monthly_charges_usd": 70}
+    )
+    assert r.status_code == 422
