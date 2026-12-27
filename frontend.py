@@ -103,6 +103,9 @@ st.markdown(
     .hero-copy {
         color: #ffffff !important;
     }
+    [data-testid="stMain"] .hero h1 {
+        color: #ffffff !important;
+    }
     .hero-kicker {
         color: #b9f1e7 !important;
     }
