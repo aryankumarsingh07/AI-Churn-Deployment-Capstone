@@ -6,6 +6,22 @@ A complete educational MLOps capstone implementation using FastAPI, Streamlit an
 
 Streamlit UI → FastAPI REST API → validation/preprocessing → logistic-regression model → JSON prediction
 
+```mermaid
+flowchart LR
+    user[User or examiner] --> ui[Streamlit interface]
+    ui -->|POST /predict| api[FastAPI service]
+    api --> validation[Pydantic input validation]
+    validation --> engine[Inference and range checks]
+    engine --> artifact[Logistic regression model artifact]
+    artifact --> engine
+    engine --> api
+    api -->|Prediction JSON| ui
+```
+
+The interface includes field guidance, connection/error feedback, a readable
+probability display, and an explanation of the model's limitations. The API
+docs are available at `/docs`.
+
 ## Current model
 
 This repository contains a **real LogisticRegression model trained on synthetic educational data** and exported as a transparent JSON artifact. It is included so the project runs immediately.
@@ -97,6 +113,23 @@ pytest -q
 Tests cover health/readiness, valid prediction, missing fields, extra fields,
 strict string rejection, non-finite values, request-size limits, and
 boundary/range validation.
+
+## Examiner walkthrough
+
+1. Open the deployed [Streamlit UI](https://churn-predictor-ui-d05t.onrender.com)
+   and submit the example profile (12 months, $70/month).
+2. Open the [interactive API docs](https://ai-churn-deployment-capstone.onrender.com/docs)
+   to inspect the `/health`, `/ready`, and `/predict` endpoints.
+3. Reproduce the model and synthetic evaluation artifacts with
+   `python train_model.py`.
+4. Run `python baseline.py` for offline inference checks and `pytest -q` for the
+   API validation suite.
+5. Review the [synthetic hold-out error analysis](reports/synthetic_error_analysis.md)
+   and [data dictionary](DATA_DICTIONARY.md).
+
+The evaluation report is deliberately labeled synthetic. Replace the
+educational training data with representative labeled data before claiming
+real-world performance.
 
 ## Docker
 
