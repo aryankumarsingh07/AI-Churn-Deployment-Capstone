@@ -1,28 +1,120 @@
 {
-  "version": "churn-logreg-1.0.0",
+  "version": "churn-logreg-uci-1.0.0",
   "model_type": "LogisticRegression",
   "features": [
-    "tenure_months",
-    "monthly_charges_usd"
+    "call_failure_count",
+    "complaints",
+    "subscription_length_months",
+    "charge_amount_band",
+    "seconds_of_use",
+    "frequency_of_use",
+    "frequency_of_sms",
+    "distinct_called_numbers",
+    "age_group",
+    "tariff_plan",
+    "customer_value"
   ],
+  "feature_ranges": {
+    "call_failure_count": [
+      0.0,
+      36.0
+    ],
+    "complaints": [
+      0.0,
+      1.0
+    ],
+    "subscription_length_months": [
+      3.0,
+      47.0
+    ],
+    "charge_amount_band": [
+      0.0,
+      10.0
+    ],
+    "seconds_of_use": [
+      0.0,
+      17090.0
+    ],
+    "frequency_of_use": [
+      0.0,
+      255.0
+    ],
+    "frequency_of_sms": [
+      0.0,
+      522.0
+    ],
+    "distinct_called_numbers": [
+      0.0,
+      97.0
+    ],
+    "age_group": [
+      1.0,
+      5.0
+    ],
+    "tariff_plan": [
+      1.0,
+      2.0
+    ],
+    "customer_value": [
+      0.0,
+      2165.28
+    ]
+  },
   "mean": [
-    59.98,
-    71.37601858071773
+    7.643253968253968,
+    0.08015873015873017,
+    32.58968253968254,
+    0.9472222222222222,
+    4453.482936507937,
+    69.38690476190476,
+    73.7484126984127,
+    23.552777777777777,
+    2.8265873015873018,
+    1.0781746031746031,
+    472.6469365079352
   ],
   "scale": [
-    34.91049412426006,
-    27.640521871269
+    7.273137281780593,
+    0.27153877833206763,
+    8.571865472404308,
+    1.5100168919946884,
+    4183.152468736104,
+    57.43583641512682,
+    112.29443033731526,
+    17.335633782275085,
+    0.8942538458352645,
+    0.2684461484042928,
+    519.0080771793067
   ],
   "weights": [
-    -0.9097292498513176,
-    0.5928774586685861
+    1.0343245304317537,
+    1.0956115861621811,
+    -0.08804379880757801,
+    -0.9647025463290123,
+    0.6894473070089289,
+    -2.473350462896011,
+    -0.8962450762158066,
+    -0.3813071994474884,
+    -0.061204677569537985,
+    0.11789499244802647,
+    -0.46659678367466406
   ],
-  "bias": -1.3368260319386116,
-  "threshold": 0.5,
+  "bias": -3.4953304833175656,
+  "threshold": 0.3,
   "training": {
-    "dataset": "synthetic educational data",
-    "samples": 2500,
+    "dataset": "UCI Iranian Churn",
+    "source": "https://doi.org/10.24432/C5JW3Z",
+    "license": "CC BY 4.0",
+    "records": 3150,
+    "target": "Churn",
+    "excluded_columns": {
+      "Status": "Excluded to avoid a potentially outcome-adjacent signal.",
+      "Age": "Excluded because Age Group is retained instead."
+    },
     "random_state": 42,
-    "test_size": 0.2
+    "test_size": 0.2,
+    "validation_size": 0.2,
+    "threshold_selection": "Maximum validation F1, with ties broken by recall, precision, then higher threshold.",
+    "test_rows": 630
   }
 }

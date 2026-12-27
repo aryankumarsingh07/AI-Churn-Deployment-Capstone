@@ -1,5 +1,5 @@
-tenure_months,monthly_charges_usd
-12,70
-60,55
-3,120
-36,80
+call_failure_count,complaints,subscription_length_months,charge_amount_band,seconds_of_use,frequency_of_use,frequency_of_sms,distinct_called_numbers,age_group,tariff_plan,customer_value
+8,0,38,0,4370,71,5,17,3,1,197.64
+0,0,39,0,318,5,7,4,2,1,46.035
+10,0,37,0,2453,60,359,24,3,1,1536.52
+10,0,38,0,4198,66,1,35,1,1,240.02
