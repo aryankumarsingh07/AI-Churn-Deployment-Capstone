@@ -128,7 +128,7 @@ The API and Streamlit UI can run as two Render free web services from this repos
 API_URL=https://YOUR-RENDER-API-URL
 ```
 
-The API provides `/health`, `/ready`, `/predict`, and `/docs`. Its root path `/` is not defined and returns 404.
+The API provides `/health`, `/ready`, `/predict`, and `/docs`. The root path `/` redirects to the interactive API docs.
 
 Streamlit Community Cloud is also an option for the UI: deploy `frontend.py` from GitHub and set the same `API_URL` in the app settings.
 

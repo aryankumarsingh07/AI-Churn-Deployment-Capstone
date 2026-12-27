@@ -3,6 +3,11 @@ from app.main import app
 
 client = TestClient(app)
 
+def test_root_redirects_to_api_docs():
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code == 307
+    assert response.headers["location"] == "/docs"
+
 def test_health():
     r = client.get("/health")
     assert r.status_code == 200
