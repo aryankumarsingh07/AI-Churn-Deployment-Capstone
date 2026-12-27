@@ -126,6 +126,7 @@ boundary/range validation.
    API validation suite.
 5. Review the [synthetic hold-out error analysis](reports/synthetic_error_analysis.md)
    and [data dictionary](DATA_DICTIONARY.md).
+6. Watch the [recorded end-to-end demo](demo/churn-predictor-demo.webm).
 
 The evaluation report is deliberately labeled synthetic. Replace the
 educational training data with representative labeled data before claiming
@@ -201,5 +202,5 @@ Streamlit Community Cloud is also an option for the UI: deploy `frontend.py` fro
 - [x] Model card
 - [x] Data dictionary
 - [x] Public deployment URLs: https://ai-churn-deployment-capstone.onrender.com and https://churn-predictor-ui-d05t.onrender.com
-- [x] Demo video (provided separately)
+- [x] Demo video: [end-to-end walkthrough](demo/churn-predictor-demo.webm)
 - [ ] Student's previously trained model, if required by instructor
