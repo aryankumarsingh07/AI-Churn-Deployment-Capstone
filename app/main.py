@@ -16,7 +16,9 @@ MAX_REQUEST_BODY_BYTES = 16 * 1024
 app = FastAPI(
     title="Customer Churn Prediction API",
     version=MODEL["version"],
-    description="Educational MLOps capstone API for customer churn prediction.",
+    description=(
+        "Educational churn prediction API using the public UCI Iranian Churn dataset."
+    ),
 )
 
 app.add_middleware(
@@ -53,8 +55,19 @@ async def validation_error_handler(request, exc: RequestValidationError):
 
 class PredictionInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    tenure_months: int = Field(strict=True, ge=0, le=120)
-    monthly_charges_usd: float = Field(strict=True, ge=0, le=500, allow_inf_nan=False)
+    call_failure_count: int = Field(strict=True, ge=0, le=36)
+    complaints: int = Field(strict=True, ge=0, le=1)
+    subscription_length_months: int = Field(strict=True, ge=3, le=47)
+    charge_amount_band: int = Field(strict=True, ge=0, le=10)
+    seconds_of_use: int = Field(strict=True, ge=0, le=17090)
+    frequency_of_use: int = Field(strict=True, ge=0, le=255)
+    frequency_of_sms: int = Field(strict=True, ge=0, le=522)
+    distinct_called_numbers: int = Field(strict=True, ge=0, le=97)
+    age_group: int = Field(strict=True, ge=1, le=5)
+    tariff_plan: int = Field(strict=True, ge=1, le=2)
+    customer_value: float = Field(
+        strict=True, ge=0, le=2165.28, allow_inf_nan=False
+    )
 
 @app.get("/health")
 def health():
@@ -67,7 +80,7 @@ def ready():
 @app.post("/predict")
 def prediction(body: PredictionInput):
     try:
-        result = predict(body.tenure_months, body.monthly_charges_usd)
+        result = predict(body.model_dump())
         logger.info("Prediction completed successfully; model=%s", MODEL["version"])
         return result
     except ValueError as exc:

@@ -132,32 +132,31 @@ st.markdown(
       <p class="hero-kicker">END-TO-END MLOPS CAPSTONE</p>
       <h1>Customer Churn Predictor</h1>
       <p class="hero-copy">
-        Explore how a deployed machine-learning model estimates churn from
-        customer tenure and monthly charges.
+        Explore a model trained on public, labeled telecom churn data.
       </p>
     </header>
     """,
     unsafe_allow_html=True,
 )
 
-st.write("### Try a customer profile")
-st.caption("Enter the two supported features, then request a prediction from the live API.")
+st.write("### Enter a customer profile")
+st.caption(
+    "Use the source dataset's units and codes. Inputs are limited to the ranges "
+    "observed in that dataset."
+)
 
 with st.sidebar:
-    st.header("About this demo")
+    st.header("About this model")
     st.markdown(
         "**Prediction flow**  \n"
-        "Your inputs → FastAPI validation → logistic-regression model → result"
-    )
-    st.markdown(
-        "**Features**  \n"
-        "- Tenure: 0–120 months\n"
-        "- Monthly charges: $0–$500"
+        "Customer profile → FastAPI validation → logistic regression → result"
     )
     st.info(
-        "Educational demonstration: the current model uses synthetic training "
-        "data and only two features. Its score is not a guarantee or a basis for "
-        "real customer decisions."
+        "The model uses labeled records from one Iranian telecom dataset. "
+        "Its results have not been validated for other providers or populations."
+    )
+    st.markdown(
+        "[Dataset and license: UCI Iranian Churn](https://doi.org/10.24432/C5JW3Z)"
     )
     st.markdown(f"[Open API documentation]({API_URL}/docs)")
     st.markdown(
@@ -166,26 +165,98 @@ with st.sidebar:
     )
 
 with st.form("prediction_form"):
-    tenure_column, charges_column = st.columns(2)
-    with tenure_column:
-        tenure = st.number_input(
-            "Tenure (months)",
-            min_value=0,
-            max_value=120,
-            value=12,
+    st.markdown("#### Subscription and plan")
+    subscription_left, subscription_right = st.columns(2)
+    with subscription_left:
+        subscription_length = st.number_input(
+            "Subscription length (months)",
+            min_value=3,
+            max_value=47,
+            value=38,
             step=1,
-            help="How many months the customer has been with the provider.",
+            help="Total months of subscription in the source dataset.",
         )
-    with charges_column:
-        charges = st.number_input(
-            "Monthly charges (USD)",
+        charge_amount = st.number_input(
+            "Charge amount band",
+            min_value=0,
+            max_value=10,
+            value=0,
+            step=1,
+            help="Ordinal source code, not a currency amount.",
+        )
+        tariff_plan = st.selectbox(
+            "Tariff plan",
+            options=[1, 2],
+            index=0,
+            format_func=lambda value: (
+                "Pay as you go (1)" if value == 1 else "Contract (2)"
+            ),
+        )
+    with subscription_right:
+        age_group = st.selectbox(
+            "Age group code",
+            options=[1, 2, 3, 4, 5],
+            index=2,
+            format_func=lambda value: f"Group {value}",
+            help="Ordinal age-group code used in the UCI dataset.",
+        )
+        complaints = st.selectbox(
+            "Has complaints?",
+            options=[0, 1],
+            index=0,
+            format_func=lambda value: "No" if value == 0 else "Yes",
+        )
+        call_failures = st.number_input(
+            "Call failures",
+            min_value=0,
+            max_value=36,
+            value=8,
+            step=1,
+        )
+
+    st.markdown("#### Usage profile")
+    usage_left, usage_right = st.columns(2)
+    with usage_left:
+        seconds_of_use = st.number_input(
+            "Seconds of use",
+            min_value=0,
+            max_value=17090,
+            value=4370,
+            step=100,
+            help="Aggregated seconds of use in the dataset's observation period.",
+        )
+        frequency_of_use = st.number_input(
+            "Frequency of use",
+            min_value=0,
+            max_value=255,
+            value=71,
+            step=1,
+        )
+        frequency_of_sms = st.number_input(
+            "Frequency of SMS",
+            min_value=0,
+            max_value=522,
+            value=5,
+            step=1,
+        )
+    with usage_right:
+        distinct_called_numbers = st.number_input(
+            "Distinct called numbers",
+            min_value=0,
+            max_value=97,
+            value=17,
+            step=1,
+        )
+        customer_value = st.number_input(
+            "Customer value (dataset units)",
             min_value=0.0,
-            max_value=500.0,
-            value=70.0,
+            max_value=2165.28,
+            value=197.64,
             step=1.0,
             format="%.2f",
-            help="The customer's current monthly bill in US dollars.",
+            help="The dataset's calculated customer-value field; not a USD amount.",
         )
+
     submitted = st.form_submit_button(
         "Predict churn",
         type="primary",
@@ -193,16 +264,26 @@ with st.form("prediction_form"):
     )
 
 if submitted:
+    payload = {
+        "call_failure_count": int(call_failures),
+        "complaints": int(complaints),
+        "subscription_length_months": int(subscription_length),
+        "charge_amount_band": int(charge_amount),
+        "seconds_of_use": int(seconds_of_use),
+        "frequency_of_use": int(frequency_of_use),
+        "frequency_of_sms": int(frequency_of_sms),
+        "distinct_called_numbers": int(distinct_called_numbers),
+        "age_group": int(age_group),
+        "tariff_plan": int(tariff_plan),
+        "customer_value": float(customer_value),
+    }
     with st.spinner(
         "Contacting the prediction service. The free API may take a moment to wake up."
     ):
         try:
             response = requests.post(
                 f"{API_URL}/predict",
-                json={
-                    "tenure_months": int(tenure),
-                    "monthly_charges_usd": float(charges),
-                },
+                json=payload,
                 timeout=(5, 90),
             )
         except requests.RequestException:
@@ -269,16 +350,16 @@ if submitted:
                         st.success(f"**{prediction_label}**")
                     st.caption(f"Model version: `{model_version}`")
                     st.caption(
-                        "This educational model was trained on synthetic data; "
-                        "the result should not be used to make real customer decisions."
+                        "This score reflects one public telecom dataset and is not "
+                        "validated for another provider or population."
                     )
 else:
-    st.info("Enter a customer profile above to see a prediction.")
+    st.info("Fill in the profile fields above to request a prediction.")
 
 with st.expander("How to interpret the result"):
     st.markdown(
         "The probability is the model's estimated score for the supplied values. "
-        "The label is selected using the model's configured decision threshold. "
-        "It is not a measure of certainty, does not explain causation, and has "
-        "not been validated for real-world customer decisions."
+        "The label uses the model's configured decision threshold. This result is "
+        "not a guarantee, does not establish causation, and may not generalize to "
+        "other providers or populations."
     )

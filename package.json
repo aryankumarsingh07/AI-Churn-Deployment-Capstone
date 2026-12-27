@@ -1,0 +1,27 @@
+{
+  "name": "ai_churn_deployment_capstone",
+  "version": "1.0.0",
+  "description": "A complete educational MLOps capstone implementation using FastAPI, Streamlit and Docker.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aryankumarsingh07/AI-Churn-Deployment-Capstone.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/aryankumarsingh07/AI-Churn-Deployment-Capstone/issues"
+  },
+  "homepage": "https://github.com/aryankumarsingh07/AI-Churn-Deployment-Capstone#readme",
+  "dependencies": {
+    "pptxgenjs": "^4.0.1"
+  }
+}
