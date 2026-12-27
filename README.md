@@ -113,6 +113,21 @@ The API container is cloud-ready. Deploy the Dockerfile to a service such as Ren
 
 A public cloud account and deployment action are intentionally not embedded in this project.
 
+### Free deployment on Render and Streamlit
+
+The repository includes `render.yaml` for a Render Blueprint deployment.
+
+1. Push the repository to GitHub.
+2. Sign in to Render and select **New > Blueprint**.
+3. Connect the repository and deploy `churn-api`.
+4. Copy the public Render API URL.
+5. Open Streamlit Community Cloud, sign in with GitHub, and select `frontend.py`.
+6. Set the Streamlit secret/environment variable:
+
+```text
+API_URL=https://YOUR-RENDER-API-URL
+```
+
 ## Deliverables checklist
 
 - [x] Model artifact
